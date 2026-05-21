@@ -1,0 +1,57 @@
+<div class="page-title"><h1>Superadmin</h1></div>
+<section class="grid-3">
+  <p-card styleClass="metric-card" header="Ordinacije"
+    ><div class="metric">{{ summary()['companies_total'] || 0 }}</div></p-card
+  ><p-card styleClass="metric-card" header="Korisnici"
+    ><div class="metric">{{ summary()['users_total'] || 0 }}</div></p-card
+  ><p-card styleClass="metric-card" header="Medicinsko osoblje"
+    ><div class="metric">
+      {{ (summary()['dentists_total'] || 0) + (summary()['nurses_total'] || 0) }}
+    </div></p-card
+  >
+</section>
+<p-card class="section" header="Pozovi vlasnika ordinacije"
+  ><form class="actions" [formGroup]="inviteForm" (ngSubmit)="invite()">
+    <input
+      pInputText
+      type="email"
+      formControlName="email"
+      placeholder="vlasnik@ordinacija.rs"
+    /><p-button type="submit" label="Pošalji pozivnicu" icon="pi pi-send" /></form></p-card
+><p-card class="section" header="Ordinacije na platformi"
+  ><form class="actions" [formGroup]="searchForm" (ngSubmit)="load()">
+    <input pInputText formControlName="search" placeholder="Naziv, adresa ili email" /><p-button
+      type="submit"
+      label="Pretraži"
+      icon="pi pi-search"
+    />
+  </form>
+  <p-table class="section" [value]="companies()"
+    ><ng-template #header
+      ><tr>
+        <th>Ordinacija</th>
+        <th>Osoblje</th>
+        <th>Pacijenti</th>
+        <th>Aktivni termini</th>
+        <th>Pozivnice na čekanju</th>
+      </tr></ng-template
+    ><ng-template #body let-c
+      ><tr>
+        <td>
+          <a [routerLink]="['/admin/companies', c.id]"><b>{{ c.name }}</b></a
+          ><br /><span class="muted">{{ c.address }}</span>
+        </td>
+        <td>
+          {{ c.staff_count || 0 }}<br /><span class="muted"
+            >Stomatolozi: {{ c.dentists_count || 0 }}, sestre: {{ c.nurses_count || 0 }}</span
+          >
+        </td>
+        <td>{{ c.patients_count || 0 }}</td>
+        <td>{{ c.scheduled_appointments_count || 0 }}</td>
+        <td>
+          <p-tag
+            [value]="String(c.pending_invites_count || 0)"
+            [severity]="(c.pending_invites_count || 0) > 0 ? 'warn' : 'secondary'"
+          />
+        </td></tr></ng-template></p-table
+></p-card>

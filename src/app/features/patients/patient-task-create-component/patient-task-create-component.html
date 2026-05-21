@@ -1,0 +1,32 @@
+<div class="page-title">
+  <h1>Dodaj aktivnu stavku</h1>
+  <p-button label="Nazad" severity="secondary" [outlined]="true" [routerLink]="['/patients', id]" />
+</div>
+<p-card
+  ><form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+    <div class="form-field full">
+      <label>Opis</label><textarea pTextarea rows="5" formControlName="description"></textarea>
+    </div>
+    <div class="form-field">
+      <label>Rok</label><input pInputText type="date" formControlName="due_date" />
+    </div>
+    <div class="form-field">
+      <label>Dodeljeno</label
+      ><p-select
+        formControlName="assigned_to_user_id"
+        [options]="staffOptions()"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Izaberi člana tima"
+        [showClear]="true"
+        [loading]="staffLoading()"
+        [disabled]="staffLoading() || !!staffError()"
+      />
+      @if (staffError()) {
+      <small class="error-text">{{ staffError() }}</small>
+      }
+    </div>
+    <div class="form-field full">
+      <p-button type="submit" label="Sačuvaj zadatak" icon="pi pi-save" [disabled]="form.invalid" />
+    </div></form
+></p-card>

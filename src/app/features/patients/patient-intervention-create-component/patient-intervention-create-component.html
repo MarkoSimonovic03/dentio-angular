@@ -1,0 +1,56 @@
+<div class="page-title">
+  <h1>Unesi intervenciju</h1>
+  <p-button label="Nazad" severity="secondary" [outlined]="true" [routerLink]="['/patients', id]" />
+</div>
+<p-card
+  ><form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+    <div class="form-field full">
+      <label>Naziv intervencije</label><input pInputText formControlName="title" />
+    </div>
+    <div class="form-field">
+      <label>Datum</label><input pInputText type="date" formControlName="intervention_date" />
+    </div>
+    <div class="form-field">
+      <label>Izvršio</label
+      ><p-select
+        formControlName="performed_by_user_id"
+        [options]="staffOptions()"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Izaberi člana tima"
+        [showClear]="true"
+        [loading]="staffLoading()"
+        [disabled]="staffLoading() || !!staffError()"
+      />
+      @if (staffError()) {
+      <small class="error-text">{{ staffError() }}</small>
+      }
+    </div>
+    <div class="form-field full">
+      <label>Opis urađenog</label
+      ><textarea pTextarea rows="4" formControlName="description"></textarea>
+    </div>
+    <div class="form-field full">
+      <label>Sledeći korak</label
+      ><textarea pTextarea rows="3" formControlName="next_step"></textarea>
+    </div>
+    <div class="form-field">
+      <label>Cena intervencije</label
+      ><p-inputNumber formControlName="total_cost" mode="decimal" [min]="0" />
+    </div>
+    <div class="form-field">
+      <label>Plaćeno</label><p-inputNumber formControlName="paid_amount" mode="decimal" [min]="0" />
+    </div>
+    <div class="form-field">
+      <label>Rok za naredni korak</label
+      ><input pInputText type="date" formControlName="task_due_date" />
+    </div>
+    <div class="form-field full">
+      <p-button
+        type="submit"
+        label="Sačuvaj intervenciju"
+        icon="pi pi-save"
+        [disabled]="form.invalid"
+      />
+    </div></form
+></p-card>

@@ -1,0 +1,55 @@
+<div class="page-title">
+  <h1>{{ id() ? 'Izmeni pacijenta' : 'Novi pacijent' }}</h1>
+  <p-button
+    label="Nazad"
+    icon="pi pi-arrow-left"
+    severity="secondary"
+    [outlined]="true"
+    routerLink="/patients"
+  />
+</div>
+<p-card header="Podaci o pacijentu">
+  <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+    <div class="form-field">
+      <label>Ime</label><input pInputText formControlName="first_name" />
+    </div>
+    <div class="form-field">
+      <label>Prezime</label><input pInputText formControlName="last_name" />
+    </div>
+    <div class="form-field"><label>Telefon</label><input pInputText formControlName="phone" /></div>
+    <div class="form-field">
+      <label>Email</label><input pInputText type="email" formControlName="email" />
+    </div>
+    <div class="form-field full">
+      <label>Adresa</label><input pInputText formControlName="address" />
+    </div>
+    <div class="form-field full">
+      <label>Primarni stomatolog</label>
+      <p-select
+        formControlName="primary_dentist_id"
+        [options]="dentists()"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Izaberi primarnog stomatologa"
+        [showClear]="true"
+        [loading]="dentistsLoading()"
+        [disabled]="dentistsLoading() || !!dentistsError()"
+      />
+      @if (dentistsError()) {
+      <small class="error-text">{{ dentistsError() }}</small>
+      }
+    </div>
+    <div class="form-field full">
+      <label>Napomena</label><textarea pTextarea rows="5" formControlName="notes"></textarea>
+    </div>
+    <div class="form-field full">
+      <p-button
+        type="submit"
+        label="Sačuvaj"
+        icon="pi pi-save"
+        [disabled]="form.invalid"
+        [loading]="saving()"
+      />
+    </div>
+  </form>
+</p-card>

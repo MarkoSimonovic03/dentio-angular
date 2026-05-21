@@ -1,0 +1,52 @@
+<div class="page-title">
+  <h1>Zakaži termin</h1>
+  <p-button label="Nazad" severity="secondary" [outlined]="true" [routerLink]="['/patients', id]" />
+</div>
+<p-card
+  ><form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+    <div class="form-field">
+      <label>Početak</label><input pInputText type="datetime-local" formControlName="starts_at" />
+    </div>
+    <div class="form-field">
+      <label>Kraj</label><input pInputText type="datetime-local" formControlName="ends_at" />
+    </div>
+    <div class="form-field">
+      <label>Tip termina</label
+      ><p-select [options]="types" optionLabel="label" optionValue="value" formControlName="type" />
+    </div>
+    <div class="form-field">
+      <label>Zaduženi stomatolog</label
+      ><p-select
+        formControlName="assigned_user_id"
+        [options]="staffOptions()"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Izaberi člana tima"
+        [showClear]="true"
+        [loading]="staffLoading()"
+        [disabled]="staffLoading() || !!staffError()"
+      />
+      @if (staffError()) {
+      <small class="error-text">{{ staffError() }}</small>
+      }
+    </div>
+    <div class="form-field full">
+      <label>Napomena</label><textarea pTextarea rows="4" formControlName="notes"></textarea>
+    </div>
+    <div class="form-field">
+      <label>Podsetnik osoblju</label
+      ><input pInputText type="datetime-local" formControlName="reminder_staff_at" />
+    </div>
+    <div class="form-field">
+      <label>Podsetnik pacijentu</label
+      ><input pInputText type="datetime-local" formControlName="reminder_patient_at" />
+    </div>
+    <div class="form-field full">
+      <p-button
+        type="submit"
+        label="Zakaži termin"
+        icon="pi pi-calendar-plus"
+        [disabled]="form.invalid"
+      />
+    </div></form
+></p-card>

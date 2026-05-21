@@ -1,0 +1,91 @@
+<div class="page-title">
+  <h1>Pacijenti</h1>
+  <p-button label="Novi pacijent" icon="pi pi-plus" routerLink="/patients/create" />
+</div>
+
+<p-card header="Lista pacijenata">
+  <form class="actions" [formGroup]="filters" (ngSubmit)="load(1)">
+    <input
+      pInputText
+      placeholder="Ime, prezime, telefon ili email"
+      formControlName="search"
+      style="min-width: 260px"
+    />
+    <p-select
+      [options]="statuses"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Status"
+      formControlName="status"
+      [showClear]="true"
+    />
+    <p-button type="submit" label="Pretraži" icon="pi pi-search" />
+    <p-button
+      type="button"
+      label="Poništi"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="reset()"
+    />
+  </form>
+
+  <p-table
+    class="section"
+    [value]="patients()"
+    [loading]="loading()"
+    [tableStyle]="{ 'min-width': '64rem' }"
+  >
+    <ng-template #header
+      ><tr>
+        <th>Pacijent</th>
+        <th>Telefon</th>
+        <th>Status</th>
+        <th>Primarni stomatolog</th>
+        <th>Aktivne stavke</th>
+        <th></th></tr
+    ></ng-template>
+    <ng-template #body let-p>
+      <tr>
+        <td>
+          <a [routerLink]="['/patients', p.id]">{{ p.full_name }}</a>
+        </td>
+        <td>{{ p.phone || '-' }}</td>
+        <td>
+          <p-tag
+            [value]="statusLabel(p.manual_status)"
+            [severity]="statusSeverity(p.manual_status)"
+          />
+        </td>
+        <td>{{ p.primary_dentist?.full_name || '-' }}</td>
+        <td>
+          <p-tag
+            [value]="String(p.open_tasks_count || 0)"
+            [severity]="(p.open_tasks_count || 0) > 0 ? 'warn' : 'secondary'"
+          />
+        </td>
+        <td>
+          <p-button
+            icon="pi pi-eye"
+            [rounded]="true"
+            [text]="true"
+            [routerLink]="['/patients', p.id]"
+          />
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage
+      ><tr>
+        <td colspan="6">Nema rezultata.</td>
+      </tr></ng-template
+    >
+  </p-table>
+  @if (meta()) {
+  <p-paginator
+    [first]="(meta()!.current_page - 1) * meta()!.per_page"
+    [rows]="meta()!.per_page"
+    [totalRecords]="meta()!.total"
+    (onPageChange)="page($event)"
+  />
+  }
+</p-card>

@@ -1,0 +1,72 @@
+<div class="login-page">
+  <p-card class="login-card" header="Prihvati pozivnicu">
+    <p class="muted">{{ invite()?.email }}</p>
+    @for (message of errors(); track message) {
+    <p-message severity="error" [text]="message" />
+    }
+    <form class="section" [formGroup]="form" (ngSubmit)="accept()">
+      <div class="form-field">
+        <label>Ime</label><input pInputText formControlName="first_name" />
+        @if (showError('first_name')) {
+        <small class="error-text">{{ validationMessage('first_name') }}</small>
+        }
+      </div>
+      <div class="form-field section">
+        <label>Prezime</label><input pInputText formControlName="last_name" />
+        @if (showError('last_name')) {
+        <small class="error-text">{{ validationMessage('last_name') }}</small>
+        }
+      </div>
+      <div class="form-field section">
+        <label>Telefon</label><input pInputText formControlName="phone" />
+      </div>
+      @if (invite()?.requires_company) {
+      <div class="form-field section">
+        <label>Naziv ordinacije</label><input pInputText formControlName="company_name" />
+        @if (showError('company_name')) {
+        <small class="error-text">{{ validationMessage('company_name') }}</small>
+        }
+      </div>
+      <div class="form-field section">
+        <label>Adresa ordinacije</label><input pInputText formControlName="company_address" />
+        @if (showError('company_address')) {
+        <small class="error-text">{{ validationMessage('company_address') }}</small>
+        }
+      </div>
+      }
+      <div class="form-field section">
+        <label>Lozinka</label>
+        <p-password
+          formControlName="password"
+          [feedback]="false"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        />
+        @if (showError('password')) {
+        <small class="error-text">{{ validationMessage('password') }}</small>
+        }
+      </div>
+      <div class="form-field section">
+        <label>Potvrda lozinke</label>
+        <p-password
+          formControlName="password_confirmation"
+          [feedback]="false"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        />
+        @if (showError('password_confirmation')) {
+        <small class="error-text">{{ validationMessage('password_confirmation') }}</small>
+        }
+      </div>
+      <p-button
+        class="section"
+        type="submit"
+        label="Kreiraj nalog"
+        icon="pi pi-check"
+        [loading]="accepting()"
+        [disabled]="form.invalid || accepting()"
+        styleClass="w-full"
+      />
+    </form>
+  </p-card>
+</div>

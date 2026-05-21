@@ -1,0 +1,30 @@
+<div class="app-shell">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <p-menubar [model]="items()">
+        <ng-template #start>
+          <div class="app-brand">
+            <span class="app-brand-mark">D</span>
+            <span>Dentio</span>
+          </div>
+        </ng-template>
+        <ng-template #end>
+          <div class="user-area">
+            <p-avatar icon="pi pi-user" shape="circle" />
+            <span class="user-name">{{ auth.user()?.full_name || auth.user()?.email }}</span>
+            <p-button
+              label="Odjava"
+              icon="pi pi-sign-out"
+              severity="secondary"
+              [outlined]="true"
+              (onClick)="auth.logout()"
+            />
+          </div>
+        </ng-template>
+      </p-menubar>
+    </div>
+  </header>
+  <main class="app-main">
+    <router-outlet />
+  </main>
+</div>
