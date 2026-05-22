@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -15,15 +15,16 @@ import { DashboardService } from '../services/dashboard.service';
   templateUrl: './company-dashboard-component.html',
   styleUrl: './company-dashboard-component.scss',
 })
-export class CompanyDashboardComponent {
+export class CompanyDashboardComponent implements OnInit {
   private service = inject(DashboardService);
   loading = signal(true);
   error = signal('');
   summary = signal<CompanyDashboardSummary | null>(null);
-  constructor() {
-    this.load();
+  ngOnInit(): void {
+    this.fetchCompanyDashboardData();
   }
-  load(): void {
+
+  fetchCompanyDashboardData(): void {
     this.service.dashboard().subscribe({
       next: (v) => this.summary.set(v),
       error: () => this.error.set('Kontrolna tabla nije mogla da se učita.'),

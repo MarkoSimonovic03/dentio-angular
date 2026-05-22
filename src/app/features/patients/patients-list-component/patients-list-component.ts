@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -28,7 +28,7 @@ import { PatientService } from '../services/patient.service';
   templateUrl: './patients-list-component.html',
   styleUrl: './patients-list-component.scss',
 })
-export class PatientsListComponent {
+export class PatientsListComponent implements OnInit {
   private fb = inject(FormBuilder);
   private service = inject(PatientService);
   protected readonly String = String;
@@ -42,10 +42,11 @@ export class PatientsListComponent {
     { label: 'Završen', value: 'completed' },
   ];
   filters = this.fb.nonNullable.group({ search: '', status: '' });
-  constructor() {
-    this.load();
+  ngOnInit(): void {
+    this.fetchPatients();
   }
-  load(page = 1): void {
+
+  fetchPatients(page = 1): void {
     this.loading.set(true);
     this.service.list({ ...this.filters.getRawValue(), page }).subscribe({
       next: (res) => {
@@ -56,12 +57,13 @@ export class PatientsListComponent {
       error: () => this.loading.set(false),
     });
   }
-  reset(): void {
+  resetFilters(): void {
     this.filters.reset({ search: '', status: '' });
-    this.load(1);
+    this.fetchPatients(1);
   }
-  page(event: PaginatorState): void {
-    this.load((event.page ?? 0) + 1);
+
+  handlePageChange(event: PaginatorState): void {
+    this.fetchPatients((event.page ?? 0) + 1);
   }
   statusLabel(status: string): string {
     return displayLabel(patientStatusLabels, status);

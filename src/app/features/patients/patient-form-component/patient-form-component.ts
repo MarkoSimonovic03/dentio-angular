@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -30,7 +30,7 @@ interface DentistOption {
   templateUrl: './patient-form-component.html',
   styleUrl: './patient-form-component.scss',
 })
-export class PatientFormComponent {
+export class PatientFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -51,8 +51,12 @@ export class PatientFormComponent {
     primary_dentist_id: this.fb.control<number | null>(null),
     notes: [''],
   });
-  constructor() {
-    this.loadDentists();
+  ngOnInit(): void {
+    this.fetchDentistOptions();
+    this.fetchPatientForEdit();
+  }
+
+  private fetchPatientForEdit(): void {
     const id = this.id();
     if (id)
       this.service.get(id).subscribe((p) =>
@@ -67,7 +71,8 @@ export class PatientFormComponent {
         }),
       );
   }
-  save(): void {
+
+  submitPatientForm(): void {
     if (this.form.invalid) return;
     this.saving.set(true);
     const raw = this.form.getRawValue();
@@ -87,7 +92,7 @@ export class PatientFormComponent {
       error: () => this.saving.set(false),
     });
   }
-  private loadDentists(): void {
+  private fetchDentistOptions(): void {
     this.dentistsLoading.set(true);
     this.dentistsError.set(null);
     this.staffService.staff().subscribe({

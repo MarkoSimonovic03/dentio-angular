@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -29,7 +29,7 @@ import { AuthService } from '../../auth/services/auth.service';
   templateUrl: './invite-accept-component.html',
   styleUrl: './invite-accept-component.scss',
 })
-export class InviteAcceptComponent {
+export class InviteAcceptComponent implements OnInit {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -52,24 +52,28 @@ export class InviteAcceptComponent {
     { validators: this.passwordsMatchValidator() },
   );
 
-  constructor() {
+  ngOnInit(): void {
+    this.fetchInviteDetails();
+  }
+
+  private fetchInviteDetails(): void {
     this.auth.invite(this.token).subscribe({
       next: (invite) => {
         this.invite.set(invite);
-        this.applyCompanyValidators(invite.requires_company === true);
+        this.applyInviteValidators(invite);
       },
       error: (error) =>
         this.errors.set([error?.error?.message || 'Pozivnica nije validna ili je istekla.']),
     });
   }
 
-  accept(): void {
+  acceptInvite(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.accepting()) return;
     this.accepting.set(true);
     this.errors.set([]);
-    this.auth.acceptInvite(this.token, this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate(['/login'], { queryParams: { activated: '1' } }),
+    this.auth.acceptInvite(this.token, this.payload()).subscribe({
+      next: () => this.router.navigateByUrl('/login', { state: { accountActivated: true } }),
       error: (error) => {
         this.errors.set(this.responseErrors(error));
         this.accepting.set(false);
@@ -90,8 +94,31 @@ export class InviteAcceptComponent {
     return 'Vrednost nije validna.';
   }
 
-  private applyCompanyValidators(required: boolean): void {
-    const validators = required ? [Validators.required] : [];
+  isPatientInvite(): boolean {
+    return this.invite()?.role === 'patient';
+  }
+
+  private payload(): Record<string, unknown> {
+    const raw = this.form.getRawValue();
+    if (this.isPatientInvite()) {
+      return {
+        password: raw.password,
+        password_confirmation: raw.password_confirmation,
+      };
+    }
+
+    return raw;
+  }
+
+  private applyInviteValidators(invite: Invite): void {
+    const personValidators = invite.role === 'patient' ? [] : [Validators.required];
+    this.form.controls.first_name.setValidators(personValidators);
+    this.form.controls.last_name.setValidators(personValidators);
+    this.form.controls.first_name.updateValueAndValidity();
+    this.form.controls.last_name.updateValueAndValidity();
+
+    const validators =
+      invite.requires_company === true && invite.role !== 'patient' ? [Validators.required] : [];
     this.form.controls.company_name.setValidators(validators);
     this.form.controls.company_address.setValidators(validators);
     this.form.controls.company_name.updateValueAndValidity();

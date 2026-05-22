@@ -12,9 +12,7 @@ export const roleGuard: CanActivateFn = (route) => {
     map((user) => {
       if (!user) return router.createUrlTree(['/login']);
       if (roles.length === 0 || roles.includes(user.role)) return true;
-      return router.createUrlTree([
-        user.role === 'platform_admin' ? '/admin/dashboard' : '/dashboard',
-      ]);
+      return router.createUrlTree([auth.homeUrlForRole(user.role)]);
     }),
   );
 };

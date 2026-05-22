@@ -1,0 +1,196 @@
+@if (portal()) {
+<div class="page-title">
+  <div>
+    <h1>Moj portal</h1>
+    <div class="muted">{{ portal()!.patient.full_name }}</div>
+  </div>
+</div>
+
+<section class="grid-3">
+  <p-card styleClass="metric-card" header="Status">
+    <p-tag [value]="patientStatusLabel(portal()!.patient.manual_status)" />
+    <p class="muted">{{ portal()!.patient.manual_status_reason || 'Bez napomene' }}</p>
+  </p-card>
+  <p-card styleClass="metric-card" header="Sledeci termini">
+    <div class="metric">{{ portal()!.upcoming_appointments.length }}</div>
+  </p-card>
+  <p-card styleClass="metric-card" header="Moj lekar">
+    <div class="portal-doctor">{{ portal()!.patient.primary_dentist?.full_name || '-' }}</div>
+    <p class="muted">{{ portal()!.patient.primary_dentist?.phone || '' }}</p>
+  </p-card>
+</section>
+
+<section class="grid-2 section">
+  <p-card header="Osnovni podaci">
+    <dl class="info-list">
+      <div>
+        <dt>Email</dt>
+        <dd>{{ portal()!.patient.email || '-' }}</dd>
+      </div>
+      <div>
+        <dt>Telefon</dt>
+        <dd>{{ portal()!.patient.phone || '-' }}</dd>
+      </div>
+      <div>
+        <dt>Adresa</dt>
+        <dd>{{ portal()!.patient.address || '-' }}</dd>
+      </div>
+    </dl>
+  </p-card>
+  <p-card header="Kontakt lekara">
+    <dl class="info-list">
+      <div>
+        <dt>Ime</dt>
+        <dd>{{ portal()!.patient.primary_dentist?.full_name || '-' }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ portal()!.patient.primary_dentist?.email || '-' }}</dd>
+      </div>
+      <div>
+        <dt>Telefon</dt>
+        <dd>{{ portal()!.patient.primary_dentist?.phone || '-' }}</dd>
+      </div>
+    </dl>
+  </p-card>
+</section>
+
+<p-tabs value="0" class="section">
+  <p-tablist>
+    <p-tab value="0">Buduci termini</p-tab>
+    <p-tab value="1">Istorija termina</p-tab>
+    <p-tab value="2">Intervencije</p-tab>
+    <p-tab value="3">Otvoreni zadaci</p-tab>
+    <p-tab value="4">Završeni zadaci</p-tab>
+  </p-tablist>
+  <p-tabpanels>
+    <p-tabpanel value="0">
+      <p-table [value]="portal()!.upcoming_appointments">
+        <ng-template #header>
+          <tr>
+            <th>Vreme</th>
+            <th>Tip</th>
+            <th>Status</th>
+            <th>Lekar</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-a>
+          <tr>
+            <td>{{ a.starts_at | date: 'dd.MM.yyyy HH:mm' }}</td>
+            <td>{{ appointmentTypeLabel(a.type) }}</td>
+            <td><p-tag [value]="appointmentStatusLabel(a.status)" /></td>
+            <td>{{ a.assigned_to?.full_name || '-' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="4">Nema buducih termina.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-tabpanel>
+    <p-tabpanel value="1">
+      <p-table [value]="portal()!.appointment_history">
+        <ng-template #header>
+          <tr>
+            <th>Vreme</th>
+            <th>Tip</th>
+            <th>Status</th>
+            <th>Lekar</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-a>
+          <tr>
+            <td>{{ a.starts_at | date: 'dd.MM.yyyy HH:mm' }}</td>
+            <td>{{ appointmentTypeLabel(a.type) }}</td>
+            <td><p-tag [value]="appointmentStatusLabel(a.status)" /></td>
+            <td>{{ a.assigned_to?.full_name || '-' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="4">Nema istorije termina.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-tabpanel>
+    <p-tabpanel value="2">
+      <p-table [value]="portal()!.interventions">
+        <ng-template #header>
+          <tr>
+            <th>Datum</th>
+            <th>Naziv</th>
+            <th>Lekar</th>
+            <th>Cena</th>
+            <th>Placeno</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-i>
+          <tr>
+            <td>{{ i.intervention_date | date: 'dd.MM.yyyy' }}</td>
+            <td>{{ i.title }}</td>
+            <td>{{ i.performed_by?.full_name || '-' }}</td>
+            <td>{{ money(i.total_cost) }}</td>
+            <td>{{ money(i.paid_amount) }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="5">Nema intervencija.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-tabpanel>
+    <p-tabpanel value="3">
+      <p-table [value]="portal()!.open_tasks">
+        <ng-template #header>
+          <tr>
+            <th>Opis</th>
+            <th>Rok</th>
+            <th>Status</th>
+            <th>Dodeljeno</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-task>
+          <tr>
+            <td>{{ task.description }}</td>
+            <td>{{ task.due_date ? (task.due_date | date: 'dd.MM.yyyy') : '-' }}</td>
+            <td><p-tag [value]="taskStatusLabel(task.status)" severity="warn" /></td>
+            <td>{{ task.assigned_to?.full_name || '-' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="4">Nema otvorenih zadataka.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-tabpanel>
+    <p-tabpanel value="4">
+      <p-table [value]="portal()!.completed_tasks">
+        <ng-template #header>
+          <tr>
+            <th>Opis</th>
+            <th>Rok</th>
+            <th>Završeno</th>
+            <th>Status</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-task>
+          <tr>
+            <td>{{ task.description }}</td>
+            <td>{{ task.due_date ? (task.due_date | date: 'dd.MM.yyyy') : '-' }}</td>
+            <td>{{ task.closed_at ? (task.closed_at | date: 'dd.MM.yyyy HH:mm') : '-' }}</td>
+            <td><p-tag [value]="taskStatusLabel(task.status)" severity="success" /></td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="4">Nema završenih zadataka.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-tabpanel>
+  </p-tabpanels>
+</p-tabs>
+}

@@ -6,5 +6,5 @@ export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthStore);
   const router = inject(Router);
   if (!auth.isLoggedIn()) return true;
-  return router.createUrlTree([auth.isPlatformAdmin() ? '/admin/dashboard' : '/dashboard']);
+  return router.createUrlTree([auth.homeUrlForRole(auth.role())]);
 };

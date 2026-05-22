@@ -7,7 +7,7 @@
     } @if (error()) {
     <p-message severity="error" [text]="error()" />
     }
-    <form class="section" [formGroup]="form" (ngSubmit)="submit()">
+    <form class="section" [formGroup]="form" (ngSubmit)="submitLoginForm()">
       <div class="form-field">
         <label>Email</label>
         <input pInputText type="email" formControlName="email" autocomplete="email" />

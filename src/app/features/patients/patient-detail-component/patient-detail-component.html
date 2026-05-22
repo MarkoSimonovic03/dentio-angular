@@ -17,6 +17,15 @@
       [outlined]="true"
       [routerLink]="['/patients', patient()!.id, 'status', 'edit']"
     />
+    @if (!patient()!.user_id && patient()!.email) {
+    <p-button
+      label="Pozovi na portal"
+      icon="pi pi-send"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="invitePatientToPortal()"
+    />
+    }
   </div>
 </div>
 <section class="grid-3">
@@ -131,7 +140,7 @@
                 label="Završeno"
                 size="small"
                 severity="secondary"
-                (onClick)="complete(t.id)"
+                (onClick)="completeTask(t.id)"
               />
               }
             </td>

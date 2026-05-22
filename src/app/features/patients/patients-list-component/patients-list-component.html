@@ -4,7 +4,7 @@
 </div>
 
 <p-card header="Lista pacijenata">
-  <form class="actions" [formGroup]="filters" (ngSubmit)="load(1)">
+  <form class="actions" [formGroup]="filters" (ngSubmit)="fetchPatients(1)">
     <input
       pInputText
       placeholder="Ime, prezime, telefon ili email"
@@ -26,7 +26,7 @@
       icon="pi pi-refresh"
       severity="secondary"
       [outlined]="true"
-      (onClick)="reset()"
+      (onClick)="resetFilters()"
     />
   </form>
 
@@ -85,7 +85,7 @@
     [first]="(meta()!.current_page - 1) * meta()!.per_page"
     [rows]="meta()!.per_page"
     [totalRecords]="meta()!.total"
-    (onPageChange)="page($event)"
+    (onPageChange)="handlePageChange($event)"
   />
   }
 </p-card>

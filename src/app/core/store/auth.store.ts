@@ -18,6 +18,7 @@ export class AuthStore {
   role = computed<Role | null>(() => this.user()?.role ?? null);
   isPlatformAdmin = computed(() => this.role() === 'platform_admin');
   isCompanyUser = computed(() => ['company_admin', 'dentist', 'nurse'].includes(this.role() ?? ''));
+  isPatient = computed(() => this.role() === 'patient');
 
   restoreFromStorage(): void {
     this.token.set(localStorage.getItem(TOKEN_KEY));
@@ -27,11 +28,7 @@ export class AuthStore {
   login(email: string, password: string): Observable<LoginResponse> {
     return this.auth.login({ email, password }).pipe(
       tap((res) => this.setSession(res)),
-      tap((res) =>
-        this.router.navigateByUrl(
-          res.user.role === 'platform_admin' ? '/admin/dashboard' : '/dashboard',
-        ),
-      ),
+      tap((res) => this.router.navigateByUrl(this.homeUrlForRole(res.user.role))),
     );
   }
 
@@ -60,6 +57,12 @@ export class AuthStore {
   hasRole(roles: Role[]): boolean {
     const role = this.role();
     return !!role && roles.includes(role);
+  }
+
+  homeUrlForRole(role: Role | null): string {
+    if (role === 'platform_admin') return '/admin/dashboard';
+    if (role === 'patient') return '/patient-portal';
+    return '/dashboard';
   }
 
   setSession(res: LoginResponse): void {

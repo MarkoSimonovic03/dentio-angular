@@ -19,6 +19,9 @@ export class AppLayoutComponent {
     if (this.auth.isPlatformAdmin()) {
       return [{ label: 'Superadmin', icon: 'pi pi-building', routerLink: '/admin/dashboard' }];
     }
+    if (this.auth.isPatient()) {
+      return [{ label: 'Moj portal', icon: 'pi pi-id-card', routerLink: '/patient-portal' }];
+    }
     return [
       { label: 'Kontrolna tabla', icon: 'pi pi-home', routerLink: '/dashboard' },
       { label: 'Pacijenti', icon: 'pi pi-users', routerLink: '/patients' },

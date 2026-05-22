@@ -1,7 +1,7 @@
 <div class="page-title"><h1>Tim i pozivnice</h1></div>
 <section class="grid-2">
   <p-card header="Pošalji pozivnicu"
-    ><form class="form-grid" [formGroup]="form" (ngSubmit)="send()">
+    ><form class="form-grid" [formGroup]="form" (ngSubmit)="sendTeamInvite()">
       <div class="form-field full">
         <label>Email</label><input pInputText type="email" formControlName="email" />
       </div>

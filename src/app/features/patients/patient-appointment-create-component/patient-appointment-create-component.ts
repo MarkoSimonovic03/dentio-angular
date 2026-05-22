@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -29,7 +29,7 @@ interface StaffOption {
   templateUrl: './patient-appointment-create-component.html',
   styleUrl: './patient-appointment-create-component.scss',
 })
-export class PatientAppointmentCreateComponent {
+export class PatientAppointmentCreateComponent implements OnInit {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -53,16 +53,17 @@ export class PatientAppointmentCreateComponent {
     reminder_staff_at: [''],
     reminder_patient_at: [''],
   });
-  constructor() {
-    this.loadStaff();
+  ngOnInit(): void {
+    this.fetchStaffOptions();
   }
-  save() {
+
+  createAppointment() {
     const v = this.form.getRawValue();
     this.service
       .createAppointment(this.id, { ...v, assigned_user_id: v.assigned_user_id ?? null })
       .subscribe(() => this.router.navigate(['/patients', this.id]));
   }
-  private loadStaff() {
+  private fetchStaffOptions() {
     this.staffLoading.set(true);
     this.staffError.set(null);
     this.staffService.staff().subscribe({

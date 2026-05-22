@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -23,22 +23,34 @@ import { PatientService } from '../services/patient.service';
   templateUrl: './patient-detail-component.html',
   styleUrl: './patient-detail-component.scss',
 })
-export class PatientDetailComponent {
+export class PatientDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private service = inject(PatientService);
   private messages = inject(MessageService);
   patient = signal<Patient | null>(null);
   id = this.route.snapshot.paramMap.get('id')!;
-  constructor() {
-    this.load();
+  ngOnInit(): void {
+    this.fetchPatientDetails();
   }
-  load(): void {
+
+  fetchPatientDetails(): void {
     this.service.get(this.id).subscribe((p) => this.patient.set(p));
   }
-  complete(taskId: number): void {
+
+  completeTask(taskId: number): void {
     this.service.completeTask(this.id, taskId).subscribe(() => {
       this.messages.add({ severity: 'success', summary: 'Zadatak završen' });
-      this.load();
+      this.fetchPatientDetails();
+    });
+  }
+  invitePatientToPortal(): void {
+    this.service.inviteToPortal(this.id).subscribe((invite) => {
+      this.messages.add({
+        severity: 'success',
+        summary: 'Pozivnica poslata',
+        detail: invite.email,
+      });
+      this.fetchPatientDetails();
     });
   }
   money(value: number): string {

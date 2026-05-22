@@ -9,7 +9,7 @@
   />
 </div>
 <p-card header="Podaci o pacijentu">
-  <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+  <form class="form-grid" [formGroup]="form" (ngSubmit)="submitPatientForm()">
     <div class="form-field">
       <label>Ime</label><input pInputText formControlName="first_name" />
     </div>

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -27,7 +27,7 @@ import { TeamService } from '../services/team.service';
   templateUrl: './team-invites-component.html',
   styleUrl: './team-invites-component.scss',
 })
-export class TeamInvitesComponent {
+export class TeamInvitesComponent implements OnInit {
   private fb = inject(FormBuilder);
   private service = inject(TeamService);
   private messages = inject(MessageService);
@@ -42,14 +42,16 @@ export class TeamInvitesComponent {
     email: ['', [Validators.required, Validators.email]],
     role: ['dentist' as 'dentist' | 'nurse', Validators.required],
   });
-  constructor() {
-    this.load();
+  ngOnInit(): void {
+    this.fetchTeamData();
   }
-  load() {
+
+  fetchTeamData() {
     this.service.team().subscribe((v) => this.staff.set(v));
-    this.loadInvites();
+    this.fetchTeamInvites();
   }
-  loadInvites() {
+
+  fetchTeamInvites() {
     this.invitesLoading.set(true);
     this.service.invites().subscribe({
       next: (v) => {
@@ -62,12 +64,12 @@ export class TeamInvitesComponent {
       },
     });
   }
-  send() {
+  sendTeamInvite() {
     if (this.form.invalid) return;
     this.service.invite(this.form.getRawValue()).subscribe(() => {
       this.messages.add({ severity: 'success', summary: 'Pozivnica poslata' });
       this.form.reset({ email: '', role: 'dentist' });
-      this.loadInvites();
+      this.fetchTeamInvites();
     });
   }
   statusLabel(status: InviteStatus | undefined): string {

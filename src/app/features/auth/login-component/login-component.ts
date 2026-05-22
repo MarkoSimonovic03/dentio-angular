@@ -1,11 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
-import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
+import { PasswordModule } from 'primeng/password';
 import { AuthStore } from '../../../core/store/auth.store';
 
 @Component({
@@ -25,12 +25,11 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private auth = inject(AuthStore);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   loading = signal(false);
   error = signal('');
   success = signal(
-    this.route.snapshot.queryParamMap.get('activated') === '1'
-      ? 'Nalog je uspešno aktiviran. Možete se prijaviti.'
-      : '',
+    this.accountActivated() ? 'Nalog je uspešno aktiviran. Možete se prijaviti.' : '',
   );
 
   form = this.fb.nonNullable.group({
@@ -38,7 +37,7 @@ export class LoginComponent {
     password: ['', Validators.required],
   });
 
-  submit(): void {
+  submitLoginForm(): void {
     if (this.form.invalid) return;
     this.loading.set(true);
     this.error.set('');
@@ -49,5 +48,12 @@ export class LoginComponent {
         this.loading.set(false);
       },
     });
+  }
+
+  private accountActivated(): boolean {
+    return (
+      this.route.snapshot.queryParamMap.get('activated') === '1' ||
+      this.router.getCurrentNavigation()?.extras.state?.['accountActivated'] === true
+    );
   }
 }

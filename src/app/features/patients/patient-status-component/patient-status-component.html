@@ -3,7 +3,7 @@
   <p-button label="Nazad" severity="secondary" [outlined]="true" [routerLink]="['/patients', id]" />
 </div>
 <p-card
-  ><form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+  ><form class="form-grid" [formGroup]="form" (ngSubmit)="updatePatientStatus()">
     <div class="form-field">
       <label>Status</label
       ><p-select
