@@ -1,22 +1,22 @@
-@if (portal()) {
+@if (portal(); as portal) {
 <div class="page-title">
   <div>
     <h1>Moj portal</h1>
-    <div class="muted">{{ portal()!.patient.full_name }}</div>
+    <div class="muted">{{ portal.patient.full_name }}</div>
   </div>
 </div>
 
 <section class="grid-3">
   <p-card styleClass="metric-card" header="Status">
-    <p-tag [value]="patientStatusLabel(portal()!.patient.manual_status)" />
-    <p class="muted">{{ portal()!.patient.manual_status_reason || 'Bez napomene' }}</p>
+    <p-tag [value]="patientStatusLabel(portal.patient.manual_status)" />
+    <p class="muted">{{ portal.patient.manual_status_reason || 'Bez napomene' }}</p>
   </p-card>
-  <p-card styleClass="metric-card" header="Sledeci termini">
-    <div class="metric">{{ portal()!.upcoming_appointments.length }}</div>
+  <p-card styleClass="metric-card" header="Sledeći termini">
+    <div class="metric">{{ portal.upcoming_appointments.length }}</div>
   </p-card>
   <p-card styleClass="metric-card" header="Moj lekar">
-    <div class="portal-doctor">{{ portal()!.patient.primary_dentist?.full_name || '-' }}</div>
-    <p class="muted">{{ portal()!.patient.primary_dentist?.phone || '' }}</p>
+    <div class="portal-doctor">{{ portal.patient.primary_dentist?.full_name || '-' }}</div>
+    <p class="muted">{{ portal.patient.primary_dentist?.phone || '' }}</p>
   </p-card>
 </section>
 
@@ -25,15 +25,15 @@
     <dl class="info-list">
       <div>
         <dt>Email</dt>
-        <dd>{{ portal()!.patient.email || '-' }}</dd>
+        <dd>{{ portal.patient.email || '-' }}</dd>
       </div>
       <div>
         <dt>Telefon</dt>
-        <dd>{{ portal()!.patient.phone || '-' }}</dd>
+        <dd>{{ portal.patient.phone || '-' }}</dd>
       </div>
       <div>
         <dt>Adresa</dt>
-        <dd>{{ portal()!.patient.address || '-' }}</dd>
+        <dd>{{ portal.patient.address || '-' }}</dd>
       </div>
     </dl>
   </p-card>
@@ -41,15 +41,15 @@
     <dl class="info-list">
       <div>
         <dt>Ime</dt>
-        <dd>{{ portal()!.patient.primary_dentist?.full_name || '-' }}</dd>
+        <dd>{{ portal.patient.primary_dentist?.full_name || '-' }}</dd>
       </div>
       <div>
         <dt>Email</dt>
-        <dd>{{ portal()!.patient.primary_dentist?.email || '-' }}</dd>
+        <dd>{{ portal.patient.primary_dentist?.email || '-' }}</dd>
       </div>
       <div>
         <dt>Telefon</dt>
-        <dd>{{ portal()!.patient.primary_dentist?.phone || '-' }}</dd>
+        <dd>{{ portal.patient.primary_dentist?.phone || '-' }}</dd>
       </div>
     </dl>
   </p-card>
@@ -57,7 +57,7 @@
 
 <p-tabs value="0" class="section">
   <p-tablist>
-    <p-tab value="0">Buduci termini</p-tab>
+    <p-tab value="0">Budući termini</p-tab>
     <p-tab value="1">Istorija termina</p-tab>
     <p-tab value="2">Intervencije</p-tab>
     <p-tab value="3">Otvoreni zadaci</p-tab>
@@ -65,7 +65,7 @@
   </p-tablist>
   <p-tabpanels>
     <p-tabpanel value="0">
-      <p-table [value]="portal()!.upcoming_appointments">
+      <p-table [value]="portal.upcoming_appointments">
         <ng-template #header>
           <tr>
             <th>Vreme</th>
@@ -84,13 +84,13 @@
         </ng-template>
         <ng-template #emptymessage>
           <tr>
-            <td colspan="4">Nema buducih termina.</td>
+            <td colspan="4">Nema budućih termina.</td>
           </tr>
         </ng-template>
       </p-table>
     </p-tabpanel>
     <p-tabpanel value="1">
-      <p-table [value]="portal()!.appointment_history">
+      <p-table [value]="portal.appointment_history">
         <ng-template #header>
           <tr>
             <th>Vreme</th>
@@ -115,14 +115,14 @@
       </p-table>
     </p-tabpanel>
     <p-tabpanel value="2">
-      <p-table [value]="portal()!.interventions">
+      <p-table [value]="portal.interventions">
         <ng-template #header>
           <tr>
             <th>Datum</th>
             <th>Naziv</th>
             <th>Lekar</th>
             <th>Cena</th>
-            <th>Placeno</th>
+            <th>Plaćeno</th>
           </tr>
         </ng-template>
         <ng-template #body let-i>
@@ -142,7 +142,7 @@
       </p-table>
     </p-tabpanel>
     <p-tabpanel value="3">
-      <p-table [value]="portal()!.open_tasks">
+      <p-table [value]="portal.open_tasks">
         <ng-template #header>
           <tr>
             <th>Opis</th>
@@ -167,7 +167,7 @@
       </p-table>
     </p-tabpanel>
     <p-tabpanel value="4">
-      <p-table [value]="portal()!.completed_tasks">
+      <p-table [value]="portal.completed_tasks">
         <ng-template #header>
           <tr>
             <th>Opis</th>
@@ -193,4 +193,8 @@
     </p-tabpanel>
   </p-tabpanels>
 </p-tabs>
+} @else if (loading()) {
+<p-card>
+  <p>Učitavanje...</p>
+</p-card>
 }

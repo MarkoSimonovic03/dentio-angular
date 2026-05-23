@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -41,29 +42,39 @@ export class PatientsListComponent implements OnInit {
     { label: 'Prebačen', value: 'transferred' },
     { label: 'Završen', value: 'completed' },
   ];
-  filters = this.fb.nonNullable.group({ search: '', status: '' });
+  currentPage = signal(1);
+  filters = this.buildFiltersForm();
   ngOnInit(): void {
     this.fetchPatients();
   }
 
-  fetchPatients(page = 1): void {
+  fetchPatients(page = this.currentPage()): void {
+    this.currentPage.set(page);
     this.loading.set(true);
-    this.service.list({ ...this.filters.getRawValue(), page }).subscribe({
-      next: (res) => {
-        this.patients.set(res.data);
-        this.meta.set(res.meta ?? null);
-      },
-      complete: () => this.loading.set(false),
-      error: () => this.loading.set(false),
-    });
+    this.service
+      .list({ ...this.filters.getRawValue(), page })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (res) => {
+          this.patients.set(res.data);
+          this.meta.set(res.meta ?? null);
+        },
+      });
   }
+
+  applyFilters(): void {
+    this.currentPage.set(1);
+    this.fetchPatients();
+  }
+
   resetFilters(): void {
     this.filters.reset({ search: '', status: '' });
-    this.fetchPatients(1);
+    this.applyFilters();
   }
 
   handlePageChange(event: PaginatorState): void {
-    this.fetchPatients((event.page ?? 0) + 1);
+    this.currentPage.set((event.page ?? 0) + 1);
+    this.fetchPatients();
   }
   statusLabel(status: string): string {
     return displayLabel(patientStatusLabels, status);
@@ -76,5 +87,9 @@ export class PatientsListComponent implements OnInit {
         : status === 'transferred'
           ? 'warn'
           : 'info';
+  }
+
+  private buildFiltersForm() {
+    return this.fb.nonNullable.group({ search: '', status: '' });
   }
 }

@@ -32,10 +32,7 @@ export class LoginComponent {
     this.accountActivated() ? 'Nalog je uspešno aktiviran. Možete se prijaviti.' : '',
   );
 
-  form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required],
-  });
+  form = this.buildLoginForm();
 
   submitLoginForm(): void {
     if (this.form.invalid) return;
@@ -55,5 +52,12 @@ export class LoginComponent {
       this.route.snapshot.queryParamMap.get('activated') === '1' ||
       this.router.getCurrentNavigation()?.extras.state?.['accountActivated'] === true
     );
+  }
+
+  private buildLoginForm() {
+    return this.fb.nonNullable.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', Validators.required],
+    });
   }
 }

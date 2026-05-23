@@ -14,7 +14,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
 import { Invite } from '../../../core/models/dentio.models';
-import { AuthService } from '../../auth/services/auth.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-invite-accept-component',
@@ -38,19 +38,7 @@ export class InviteAcceptComponent implements OnInit {
   invite = signal<Invite | null>(null);
   errors = signal<string[]>([]);
   accepting = signal(false);
-  form = this.fb.nonNullable.group(
-    {
-      first_name: ['', Validators.required],
-      last_name: ['', Validators.required],
-      phone: [''],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-      password_confirmation: ['', Validators.required],
-      company_name: [''],
-      company_address: [''],
-      company_phone: [''],
-    },
-    { validators: this.passwordsMatchValidator() },
-  );
+  form = this.buildInviteAcceptForm();
 
   ngOnInit(): void {
     this.fetchInviteDetails();
@@ -60,7 +48,7 @@ export class InviteAcceptComponent implements OnInit {
     this.auth.invite(this.token).subscribe({
       next: (invite) => {
         this.invite.set(invite);
-        this.applyInviteValidators(invite);
+        this.rebuildInviteAcceptForm(invite);
       },
       error: (error) =>
         this.errors.set([error?.error?.message || 'Pozivnica nije validna ili je istekla.']),
@@ -110,23 +98,34 @@ export class InviteAcceptComponent implements OnInit {
     return raw;
   }
 
-  private applyInviteValidators(invite: Invite): void {
-    const personValidators = invite.role === 'patient' ? [] : [Validators.required];
-    this.form.controls.first_name.setValidators(personValidators);
-    this.form.controls.last_name.setValidators(personValidators);
-    this.form.controls.first_name.updateValueAndValidity();
-    this.form.controls.last_name.updateValueAndValidity();
+  private responseErrors(error: unknown): string[] {
+    const fallback = 'Pozivnica je istekla, već iskorišćena ili nije validna.';
+    const response = error as { error?: { message?: string; errors?: Record<string, string[]> } };
+    const validation = response.error?.errors;
+    if (validation && typeof validation === 'object') {
+      const messages = Object.values(validation)
+        .flat()
+        .filter((message): message is string => typeof message === 'string');
+      if (messages.length) return messages;
+    }
 
-    const validators =
-      invite.requires_company === true && invite.role !== 'patient' ? [Validators.required] : [];
-    this.form.controls.company_name.setValidators(validators);
-    this.form.controls.company_address.setValidators(validators);
-    this.form.controls.company_name.updateValueAndValidity();
-    this.form.controls.company_address.updateValueAndValidity();
+    return [response.error?.message || fallback];
   }
 
-  private passwordsMatchValidator(): ValidatorFn {
-    return (control: AbstractControl): ValidationErrors | null => {
+  private rebuildInviteAcceptForm(invite: Invite): void {
+    const currentValue = this.form.getRawValue();
+    this.form = this.buildInviteAcceptForm(invite);
+    this.form.patchValue(currentValue);
+  }
+
+  private buildInviteAcceptForm(invite?: Invite) {
+    const isPatientInvite = invite?.role === 'patient';
+    const requiresCompany = invite?.requires_company === true && !isPatientInvite;
+    const personValidators = isPatientInvite ? [] : [Validators.required];
+    const companyValidators = requiresCompany ? [Validators.required] : [];
+    const passwordsMatchValidator: ValidatorFn = (
+      control: AbstractControl,
+    ): ValidationErrors | null => {
       const password = control.get('password');
       const confirmation = control.get('password_confirmation');
       if (!password || !confirmation) return null;
@@ -142,19 +141,19 @@ export class InviteAcceptComponent implements OnInit {
 
       return null;
     };
-  }
 
-  private responseErrors(error: unknown): string[] {
-    const fallback = 'Pozivnica je istekla, već iskorišćena ili nije validna.';
-    const response = error as { error?: { message?: string; errors?: Record<string, string[]> } };
-    const validation = response.error?.errors;
-    if (validation && typeof validation === 'object') {
-      const messages = Object.values(validation)
-        .flat()
-        .filter((message): message is string => typeof message === 'string');
-      if (messages.length) return messages;
-    }
-
-    return [response.error?.message || fallback];
+    return this.fb.nonNullable.group(
+      {
+        first_name: ['', personValidators],
+        last_name: ['', personValidators],
+        phone: [''],
+        password: ['', [Validators.required, Validators.minLength(8)]],
+        password_confirmation: ['', Validators.required],
+        company_name: ['', companyValidators],
+        company_address: ['', companyValidators],
+        company_phone: [''],
+      },
+      { validators: passwordsMatchValidator },
+    );
   }
 }

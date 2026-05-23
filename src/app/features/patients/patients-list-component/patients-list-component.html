@@ -4,7 +4,7 @@
 </div>
 
 <p-card header="Lista pacijenata">
-  <form class="actions" [formGroup]="filters" (ngSubmit)="fetchPatients(1)">
+  <form class="actions" [formGroup]="filters" (ngSubmit)="applyFilters()">
     <input
       pInputText
       placeholder="Ime, prezime, telefon ili email"
@@ -80,11 +80,11 @@
       </tr></ng-template
     >
   </p-table>
-  @if (meta()) {
+  @if (meta(); as meta) {
   <p-paginator
-    [first]="(meta()!.current_page - 1) * meta()!.per_page"
-    [rows]="meta()!.per_page"
-    [totalRecords]="meta()!.total"
+    [first]="(meta.current_page - 1) * meta.per_page"
+    [rows]="meta.per_page"
+    [totalRecords]="meta.total"
     (onPageChange)="handlePageChange($event)"
   />
   }

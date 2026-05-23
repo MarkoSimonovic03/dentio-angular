@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -38,19 +39,12 @@ export class PatientFormComponent implements OnInit {
   private staffService = inject(CompanyStaffService);
   private messages = inject(MessageService);
   id = signal<string | null>(this.route.snapshot.paramMap.get('id'));
+  loading = signal(!!this.id());
   saving = signal(false);
   dentistsLoading = signal(false);
   dentistsError = signal<string | null>(null);
   dentists = signal<DentistOption[]>([]);
-  form = this.fb.nonNullable.group({
-    first_name: ['', Validators.required],
-    last_name: ['', Validators.required],
-    phone: ['', Validators.required],
-    email: [''],
-    address: ['', Validators.required],
-    primary_dentist_id: this.fb.control<number | null>(null),
-    notes: [''],
-  });
+  form = this.buildPatientForm();
   ngOnInit(): void {
     this.fetchDentistOptions();
     this.fetchPatientForEdit();
@@ -59,17 +53,20 @@ export class PatientFormComponent implements OnInit {
   private fetchPatientForEdit(): void {
     const id = this.id();
     if (id)
-      this.service.get(id).subscribe((p) =>
-        this.form.patchValue({
-          first_name: p.first_name ?? '',
-          last_name: p.last_name ?? '',
-          phone: p.phone ?? '',
-          email: p.email ?? '',
-          address: p.address ?? '',
-          notes: p.notes ?? '',
-          primary_dentist_id: p.primary_dentist_id ?? null,
-        }),
-      );
+      this.service
+        .get(id)
+        .pipe(finalize(() => this.loading.set(false)))
+        .subscribe((p) =>
+          this.form.patchValue({
+            first_name: p.first_name ?? '',
+            last_name: p.last_name ?? '',
+            phone: p.phone ?? '',
+            email: p.email ?? '',
+            address: p.address ?? '',
+            notes: p.notes ?? '',
+            primary_dentist_id: p.primary_dentist_id ?? null,
+          }),
+        );
   }
 
   submitPatientForm(): void {
@@ -95,23 +92,36 @@ export class PatientFormComponent implements OnInit {
   private fetchDentistOptions(): void {
     this.dentistsLoading.set(true);
     this.dentistsError.set(null);
-    this.staffService.staff().subscribe({
-      next: (users) => {
-        this.dentists.set(
-          users
-            .filter((user) => !user.role || user.role === 'dentist')
-            .map((user) => ({ label: this.dentistLabel(user), value: user.id })),
-        );
-        this.dentistsLoading.set(false);
-      },
-      error: () => {
-        this.dentists.set([]);
-        this.dentistsError.set('Stomatolozi nisu mogli da se učitaju.');
-        this.dentistsLoading.set(false);
-      },
-    });
+    this.staffService
+      .staff()
+      .pipe(finalize(() => this.dentistsLoading.set(false)))
+      .subscribe({
+        next: (users) => {
+          this.dentists.set(
+            users
+              .filter((user) => !user.role || user.role === 'dentist')
+              .map((user) => ({ label: this.dentistLabel(user), value: user.id })),
+          );
+        },
+        error: () => {
+          this.dentists.set([]);
+          this.dentistsError.set('Stomatolozi nisu mogli da se učitaju.');
+        },
+      });
   }
   private dentistLabel(user: User): string {
     return user.full_name || user.name || user.email;
+  }
+
+  private buildPatientForm() {
+    return this.fb.nonNullable.group({
+      first_name: ['', Validators.required],
+      last_name: ['', Validators.required],
+      phone: ['', Validators.required],
+      email: [''],
+      address: ['', Validators.required],
+      primary_dentist_id: this.fb.control<number | null>(null),
+      notes: [''],
+    });
   }
 }

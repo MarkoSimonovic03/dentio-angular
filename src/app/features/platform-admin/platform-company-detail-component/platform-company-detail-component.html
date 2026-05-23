@@ -1,25 +1,25 @@
-@if (company()) {
+@if (company(); as company) {
 <div class="page-title">
   <div>
-    <h1>{{ company()!.name }}</h1>
+    <h1>{{ company.name }}</h1>
     <div class="muted">
-      {{ company()!.address }} | {{ company()!.email || '-' }} | {{ company()!.phone || '-' }}
+      {{ company.address }} | {{ company.email || '-' }} | {{ company.phone || '-' }}
     </div>
   </div>
   <p-button label="Nazad" severity="secondary" [outlined]="true" routerLink="/admin/dashboard" />
 </div>
 <section class="grid-3">
-  <p-card header="Osoblje"><div class="metric">{{ company()!.staff_count || 0 }}</div></p-card
-  ><p-card header="Pacijenti"><div class="metric">{{ company()!.patients_count || 0 }}</div></p-card
+  <p-card header="Osoblje"><div class="metric">{{ company.staff_count || 0 }}</div></p-card
+  ><p-card header="Pacijenti"><div class="metric">{{ company.patients_count || 0 }}</div></p-card
   ><p-card header="Termini/Intervencije"
     ><div class="metric">
-      {{ company()!.scheduled_appointments_count || 0 }} / {{ company()!.interventions_count || 0 }}
+      {{ company.scheduled_appointments_count || 0 }} / {{ company.interventions_count || 0 }}
     </div></p-card
   >
 </section>
 <section class="grid-2 section">
   <p-card header="Tim ordinacije"
-    ><p-table [value]="company()!.users || []"
+    ><p-table [value]="company.users || []"
       ><ng-template #header
         ><tr>
           <th>Ime</th>
@@ -41,7 +41,7 @@
       ></p-table
     ></p-card
   ><p-card header="Poslednji pacijenti"
-    ><p-table [value]="company()!.patients || []"
+    ><p-table [value]="company.patients || []"
       ><ng-template #header
         ><tr>
           <th>Pacijent</th>
@@ -62,7 +62,7 @@
   >
 </section>
 <p-card class="section" header="Poslednje pozivnice"
-  ><p-table [value]="company()!.invites || []"
+  ><p-table [value]="company.invites || []"
     ><ng-template #header
       ><tr>
         <th>Email</th>
@@ -91,4 +91,8 @@
     ></p-table
   ></p-card
 >
+} @else if (loading()) {
+<p-card>
+  <p>Učitavanje...</p>
+</p-card>
 }

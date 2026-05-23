@@ -6,7 +6,7 @@ import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
-import { Company } from '../../../core/models/dentio.models';
+import { Company, PaginatedResource } from '../../../core/models/dentio.models';
 import { PlatformAdminService } from '../services/platform-admin.service';
 @Component({
   selector: 'app-platform-dashboard-component',
@@ -28,23 +28,35 @@ export class PlatformDashboardComponent implements OnInit {
   protected readonly String = String;
   summary = signal<Record<string, number>>({});
   companies = signal<Company[]>([]);
-  searchForm = this.fb.nonNullable.group({ search: '' });
-  inviteForm = this.fb.nonNullable.group({ email: ['', [Validators.required, Validators.email]] });
+  searchForm = this.buildSearchForm();
+  inviteForm = this.buildInviteForm();
   ngOnInit(): void {
     this.fetchPlatformDashboardData();
   }
 
-  fetchPlatformDashboardData() {
+  fetchPlatformDashboardData(): void {
     this.service.dashboard(this.searchForm.controls.search.value).subscribe((res) => {
       this.summary.set(res.summary || {});
-      const c: any = res.companies;
-      this.companies.set(Array.isArray(c) ? c : c?.data || []);
+      this.companies.set(this.companyList(res.companies));
     });
   }
-  sendCompanyOwnerInvite() {
+
+  sendCompanyOwnerInvite(): void {
     if (this.inviteForm.invalid) return;
     this.service
       .inviteOwner(this.inviteForm.controls.email.value)
       .subscribe(() => this.inviteForm.reset({ email: '' }));
+  }
+
+  private buildSearchForm() {
+    return this.fb.nonNullable.group({ search: '' });
+  }
+
+  private buildInviteForm() {
+    return this.fb.nonNullable.group({ email: ['', [Validators.required, Validators.email]] });
+  }
+
+  private companyList(companies: PaginatedResource<Company> | Company[]): Company[] {
+    return Array.isArray(companies) ? companies : companies.data || [];
   }
 }

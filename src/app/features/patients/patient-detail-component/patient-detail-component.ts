@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { TableModule } from 'primeng/table';
@@ -28,13 +29,18 @@ export class PatientDetailComponent implements OnInit {
   private service = inject(PatientService);
   private messages = inject(MessageService);
   patient = signal<Patient | null>(null);
+  loading = signal(true);
   id = this.route.snapshot.paramMap.get('id')!;
   ngOnInit(): void {
     this.fetchPatientDetails();
   }
 
   fetchPatientDetails(): void {
-    this.service.get(this.id).subscribe((p) => this.patient.set(p));
+    this.loading.set(true);
+    this.service
+      .get(this.id)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe((p) => this.patient.set(p));
   }
 
   completeTask(taskId: number): void {

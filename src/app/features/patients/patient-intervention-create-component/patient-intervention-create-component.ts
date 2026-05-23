@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -42,16 +43,7 @@ export class PatientInterventionCreateComponent implements OnInit {
   staffOptions = signal<StaffOption[]>([]);
   staffLoading = signal(false);
   staffError = signal<string | null>(null);
-  form = this.fb.nonNullable.group({
-    title: ['', Validators.required],
-    intervention_date: [this.today, Validators.required],
-    performed_by_user_id: this.fb.control<number | null>(null),
-    description: [''],
-    next_step: [''],
-    total_cost: [0],
-    paid_amount: [0],
-    task_due_date: [''],
-  });
+  form = this.buildInterventionForm();
   ngOnInit(): void {
     this.fetchStaffOptions();
   }
@@ -65,23 +57,37 @@ export class PatientInterventionCreateComponent implements OnInit {
   private fetchStaffOptions() {
     this.staffLoading.set(true);
     this.staffError.set(null);
-    this.staffService.staff().subscribe({
-      next: (users) => {
-        this.staffOptions.set(
-          users
-            .filter((user) => user.role === 'dentist')
-            .map((user) => ({ label: this.staffLabel(user), value: user.id })),
-        );
-        this.staffLoading.set(false);
-      },
-      error: () => {
-        this.staffOptions.set([]);
-        this.staffError.set('Članovi tima nisu mogli da se učitaju.');
-        this.staffLoading.set(false);
-      },
-    });
+    this.staffService
+      .staff()
+      .pipe(finalize(() => this.staffLoading.set(false)))
+      .subscribe({
+        next: (users) => {
+          this.staffOptions.set(
+            users
+              .filter((user) => user.role === 'dentist')
+              .map((user) => ({ label: this.staffLabel(user), value: user.id })),
+          );
+        },
+        error: () => {
+          this.staffOptions.set([]);
+          this.staffError.set('Članovi tima nisu mogli da se učitaju.');
+        },
+      });
   }
   private staffLabel(user: User): string {
     return user.full_name || user.name || user.email;
+  }
+
+  private buildInterventionForm() {
+    return this.fb.nonNullable.group({
+      title: ['', Validators.required],
+      intervention_date: [this.today, Validators.required],
+      performed_by_user_id: this.fb.control<number | null>(null),
+      description: [''],
+      next_step: [''],
+      total_cost: [0],
+      paid_amount: [0],
+      task_due_date: [''],
+    });
   }
 }

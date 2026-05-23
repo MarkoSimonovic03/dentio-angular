@@ -1,23 +1,19 @@
-@if (patient()) {
+@if (patient(); as patient) {
 <div class="page-title">
   <div>
-    <h1>{{ patient()!.full_name }}</h1>
-    <div class="muted">{{ patient()!.phone || '-' }} | {{ patient()!.email || '-' }}</div>
+    <h1>{{ patient.full_name }}</h1>
+    <div class="muted">{{ patient.phone || '-' }} | {{ patient.email || '-' }}</div>
   </div>
   <div class="actions">
-    <p-button
-      label="Izmeni"
-      icon="pi pi-pencil"
-      [routerLink]="['/patients', patient()!.id, 'edit']"
-    />
+    <p-button label="Izmeni" icon="pi pi-pencil" [routerLink]="['/patients', patient.id, 'edit']" />
     <p-button
       label="Status"
       icon="pi pi-flag"
       severity="secondary"
       [outlined]="true"
-      [routerLink]="['/patients', patient()!.id, 'status', 'edit']"
+      [routerLink]="['/patients', patient.id, 'status', 'edit']"
     />
-    @if (!patient()!.user_id && patient()!.email) {
+    @if (!patient.user_id && patient.email) {
     <p-button
       label="Pozovi na portal"
       icon="pi pi-send"
@@ -30,14 +26,14 @@
 </div>
 <section class="grid-3">
   <p-card styleClass="metric-card" header="Status"
-    ><p-tag [value]="patientStatusLabel(patient()!.manual_status)" />
-    <p class="muted">{{ patient()!.manual_status_reason || 'Bez napomene' }}</p></p-card
+    ><p-tag [value]="patientStatusLabel(patient.manual_status)" />
+    <p class="muted">{{ patient.manual_status_reason || 'Bez napomene' }}</p></p-card
   >
   <p-card styleClass="metric-card" header="Dugovanje"
-    ><div class="metric">{{ money(patient()!.financials?.outstanding_amount || 0) }}</div></p-card
+    ><div class="metric">{{ money(patient.financials?.outstanding_amount || 0) }}</div></p-card
   >
   <p-card styleClass="metric-card" header="Aktivne stavke"
-    ><div class="metric">{{ patient()!.open_tasks_count || 0 }}</div></p-card
+    ><div class="metric">{{ patient.open_tasks_count || 0 }}</div></p-card
   >
 </section>
 <section class="grid-3 section">
@@ -45,19 +41,19 @@
     ><p-button
       label="Zakaži termin"
       icon="pi pi-calendar-plus"
-      [routerLink]="['/patients', patient()!.id, 'appointments', 'create']"
+      [routerLink]="['/patients', patient.id, 'appointments', 'create']"
   /></p-card>
   <p-card header="Nova intervencija"
     ><p-button
       label="Unesi intervenciju"
       icon="pi pi-briefcase"
-      [routerLink]="['/patients', patient()!.id, 'interventions', 'create']"
+      [routerLink]="['/patients', patient.id, 'interventions', 'create']"
   /></p-card>
   <p-card header="Aktivna stavka"
     ><p-button
       label="Dodaj zadatak"
       icon="pi pi-check-square"
-      [routerLink]="['/patients', patient()!.id, 'tasks', 'create']"
+      [routerLink]="['/patients', patient.id, 'tasks', 'create']"
   /></p-card>
 </section>
 <p-tabs value="0" class="section">
@@ -67,7 +63,7 @@
   >
   <p-tabpanels>
     <p-tabpanel value="0"
-      ><p-table [value]="patient()!.appointments || []"
+      ><p-table [value]="patient.appointments || []"
         ><ng-template #header
           ><tr>
             <th>Vreme</th>
@@ -90,7 +86,7 @@
       ></p-tabpanel
     >
     <p-tabpanel value="1"
-      ><p-table [value]="patient()!.interventions || []"
+      ><p-table [value]="patient.interventions || []"
         ><ng-template #header
           ><tr>
             <th>Datum</th>
@@ -115,7 +111,7 @@
       ></p-tabpanel
     >
     <p-tabpanel value="2"
-      ><p-table [value]="patient()!.tasks || []"
+      ><p-table [value]="patient.tasks || []"
         ><ng-template #header
           ><tr>
             <th>Opis</th>
@@ -153,7 +149,7 @@
       ></p-tabpanel
     >
     <p-tabpanel value="3"
-      ><p-table [value]="patient()!.status_logs || []"
+      ><p-table [value]="patient.status_logs || []"
         ><ng-template #header
           ><tr>
             <th>Prethodni</th>
@@ -177,4 +173,8 @@
     >
   </p-tabpanels>
 </p-tabs>
+} @else if (loading()) {
+<p-card>
+  <p>Učitavanje...</p>
+</p-card>
 }

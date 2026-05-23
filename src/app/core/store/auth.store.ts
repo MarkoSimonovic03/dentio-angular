@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import { LoginResponse, Role, User } from '../models/dentio.models';
-import { AuthService } from '../../features/auth/services/auth.service';
+import { AuthService } from '../services/auth.service';
 
 const TOKEN_KEY = 'dentio_api_token';
 const USER_KEY = 'dentio_user';

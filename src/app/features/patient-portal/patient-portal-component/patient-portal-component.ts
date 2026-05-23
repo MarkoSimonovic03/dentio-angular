@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { finalize } from 'rxjs';
 import { CardModule } from 'primeng/card';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
@@ -23,13 +24,18 @@ import { PatientPortalService } from '../services/patient-portal.service';
 export class PatientPortalComponent implements OnInit {
   private service = inject(PatientPortalService);
   portal = signal<PatientPortal | null>(null);
+  loading = signal(true);
 
   ngOnInit(): void {
     this.fetchPatientPortalData();
   }
 
   fetchPatientPortalData(): void {
-    this.service.me().subscribe((portal) => this.portal.set(portal));
+    this.loading.set(true);
+    this.service
+      .me()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe((portal) => this.portal.set(portal));
   }
 
   patientStatusLabel(status: string | null | undefined): string {

@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -38,33 +39,31 @@ export class TeamInvitesComponent implements OnInit {
     { label: 'Stomatolog', value: 'dentist' },
     { label: 'Medicinska sestra', value: 'nurse' },
   ];
-  form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    role: ['dentist' as 'dentist' | 'nurse', Validators.required],
-  });
+  form = this.buildInviteForm();
   ngOnInit(): void {
     this.fetchTeamData();
   }
 
-  fetchTeamData() {
+  fetchTeamData(): void {
     this.service.team().subscribe((v) => this.staff.set(v));
     this.fetchTeamInvites();
   }
 
-  fetchTeamInvites() {
+  fetchTeamInvites(): void {
     this.invitesLoading.set(true);
-    this.service.invites().subscribe({
-      next: (v) => {
-        this.invites.set(v);
-        this.invitesLoading.set(false);
-      },
-      error: () => {
-        this.invites.set([]);
-        this.invitesLoading.set(false);
-      },
-    });
+    this.service
+      .invites()
+      .pipe(finalize(() => this.invitesLoading.set(false)))
+      .subscribe({
+        next: (v) => {
+          this.invites.set(v);
+        },
+        error: () => {
+          this.invites.set([]);
+        },
+      });
   }
-  sendTeamInvite() {
+  sendTeamInvite(): void {
     if (this.form.invalid) return;
     this.service.invite(this.form.getRawValue()).subscribe(() => {
       this.messages.add({ severity: 'success', summary: 'Pozivnica poslata' });
@@ -82,5 +81,12 @@ export class TeamInvitesComponent implements OnInit {
     if (status === 'accepted') return 'success';
     if (status === 'expired') return 'danger';
     return 'warn';
+  }
+
+  private buildInviteForm() {
+    return this.fb.nonNullable.group({
+      email: ['', [Validators.required, Validators.email]],
+      role: ['dentist' as 'dentist' | 'nurse', Validators.required],
+    });
   }
 }
