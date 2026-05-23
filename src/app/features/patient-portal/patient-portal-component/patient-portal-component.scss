@@ -1,0 +1,31 @@
+.portal-doctor {
+  margin: 0.15rem 0 0.35rem;
+  color: var(--app-text);
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.info-list {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.info-list div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.info-list dt {
+  color: var(--app-muted);
+  font-size: 0.82rem;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.info-list dd {
+  margin: 0;
+  color: var(--app-text);
+  overflow-wrap: anywhere;
+}

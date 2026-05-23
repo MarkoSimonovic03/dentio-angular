@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -28,7 +29,7 @@ import { PatientService } from '../services/patient.service';
   templateUrl: './patients-list-component.html',
   styleUrl: './patients-list-component.scss',
 })
-export class PatientsListComponent {
+export class PatientsListComponent implements OnInit {
   private fb = inject(FormBuilder);
   private service = inject(PatientService);
   protected readonly String = String;
@@ -41,27 +42,39 @@ export class PatientsListComponent {
     { label: 'Prebačen', value: 'transferred' },
     { label: 'Završen', value: 'completed' },
   ];
-  filters = this.fb.nonNullable.group({ search: '', status: '' });
-  constructor() {
-    this.load();
+  currentPage = signal(1);
+  filters = this.buildFiltersForm();
+  ngOnInit(): void {
+    this.fetchPatients();
   }
-  load(page = 1): void {
+
+  fetchPatients(page = this.currentPage()): void {
+    this.currentPage.set(page);
     this.loading.set(true);
-    this.service.list({ ...this.filters.getRawValue(), page }).subscribe({
-      next: (res) => {
-        this.patients.set(res.data);
-        this.meta.set(res.meta ?? null);
-      },
-      complete: () => this.loading.set(false),
-      error: () => this.loading.set(false),
-    });
+    this.service
+      .list({ ...this.filters.getRawValue(), page })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (res) => {
+          this.patients.set(res.data);
+          this.meta.set(res.meta ?? null);
+        },
+      });
   }
-  reset(): void {
+
+  applyFilters(): void {
+    this.currentPage.set(1);
+    this.fetchPatients();
+  }
+
+  resetFilters(): void {
     this.filters.reset({ search: '', status: '' });
-    this.load(1);
+    this.applyFilters();
   }
-  page(event: PaginatorState): void {
-    this.load((event.page ?? 0) + 1);
+
+  handlePageChange(event: PaginatorState): void {
+    this.currentPage.set((event.page ?? 0) + 1);
+    this.fetchPatients();
   }
   statusLabel(status: string): string {
     return displayLabel(patientStatusLabels, status);
@@ -74,5 +87,9 @@ export class PatientsListComponent {
         : status === 'transferred'
           ? 'warn'
           : 'info';
+  }
+
+  private buildFiltersForm() {
+    return this.fb.nonNullable.group({ search: '', status: '' });
   }
 }

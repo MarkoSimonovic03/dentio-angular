@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { TableModule } from 'primeng/table';
@@ -14,13 +15,19 @@ import { PlatformAdminService } from '../services/platform-admin.service';
   templateUrl: './platform-company-detail-component.html',
   styleUrl: './platform-company-detail-component.scss',
 })
-export class PlatformCompanyDetailComponent {
+export class PlatformCompanyDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private service = inject(PlatformAdminService);
   company = signal<Company | null>(null);
-  constructor() {
+  loading = signal(true);
+  ngOnInit(): void {
+    this.fetchCompanyDetails();
+  }
+
+  fetchCompanyDetails(): void {
     this.service
       .company(this.route.snapshot.paramMap.get('id')!)
+      .pipe(finalize(() => this.loading.set(false)))
       .subscribe((c) => this.company.set(c));
   }
   roleLabel(role: string): string {

@@ -11,7 +11,7 @@
   >
 </section>
 <p-card class="section" header="Pozovi vlasnika ordinacije"
-  ><form class="actions" [formGroup]="inviteForm" (ngSubmit)="invite()">
+  ><form class="actions" [formGroup]="inviteForm" (ngSubmit)="sendCompanyOwnerInvite()">
     <input
       pInputText
       type="email"
@@ -19,7 +19,7 @@
       placeholder="vlasnik@ordinacija.rs"
     /><p-button type="submit" label="Pošalji pozivnicu" icon="pi pi-send" /></form></p-card
 ><p-card class="section" header="Ordinacije na platformi"
-  ><form class="actions" [formGroup]="searchForm" (ngSubmit)="load()">
+  ><form class="actions" [formGroup]="searchForm" (ngSubmit)="fetchPlatformDashboardData()">
     <input pInputText formControlName="search" placeholder="Naziv, adresa ili email" /><p-button
       type="submit"
       label="Pretraži"

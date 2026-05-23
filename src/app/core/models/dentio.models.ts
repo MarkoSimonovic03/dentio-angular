@@ -1,4 +1,4 @@
-export type Role = 'platform_admin' | 'company_admin' | 'dentist' | 'nurse';
+export type Role = 'platform_admin' | 'company_admin' | 'dentist' | 'nurse' | 'patient';
 export type PatientStatus = 'active' | 'inactive' | 'transferred' | 'completed';
 export type AppointmentType = 'checkup' | 'intervention' | 'control';
 export type AppointmentStatus = 'scheduled' | 'completed' | 'cancelled';
@@ -63,6 +63,7 @@ export interface PatientFinancials {
 export interface Patient {
   id: number;
   company_id: number;
+  user_id?: number | null;
   primary_dentist_id?: number | null;
   first_name: string;
   last_name: string;
@@ -123,6 +124,7 @@ export interface PatientTask {
   description: string;
   due_date?: string | null;
   status: TaskStatus;
+  closed_at?: string | null;
   assigned_to_user_id?: number | null;
   assigned_to?: User | null;
   created_by?: User | null;
@@ -169,4 +171,26 @@ export interface PlatformDashboardResponse {
 export interface LoginResponse {
   user: User;
   token: string;
+}
+
+export interface PatientPortalPatient {
+  id: number;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  manual_status: PatientStatus;
+  manual_status_reason?: string | null;
+  primary_dentist?: Pick<User, 'id' | 'full_name' | 'email' | 'phone'> | null;
+}
+
+export interface PatientPortal {
+  patient: PatientPortalPatient;
+  upcoming_appointments: Appointment[];
+  appointment_history: Appointment[];
+  interventions: Intervention[];
+  open_tasks: PatientTask[];
+  completed_tasks: PatientTask[];
 }

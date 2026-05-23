@@ -7,6 +7,7 @@ import {
   Intervention,
   PaginatedResource,
   Patient,
+  Invite,
   PatientStatus,
   PatientTask,
   Resource,
@@ -84,6 +85,11 @@ export class PatientService {
   ): Observable<Intervention> {
     return this.http
       .post<Resource<Intervention>>(`${this.api}/patients/${patientId}/interventions`, payload)
+      .pipe(map(unwrap));
+  }
+  inviteToPortal(patientId: number | string): Observable<Invite> {
+    return this.http
+      .post<Resource<Invite>>(`${this.api}/patients/${patientId}/portal-invite`, {})
       .pipe(map(unwrap));
   }
 }

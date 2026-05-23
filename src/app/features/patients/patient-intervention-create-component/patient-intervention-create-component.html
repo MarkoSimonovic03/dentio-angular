@@ -3,7 +3,7 @@
   <p-button label="Nazad" severity="secondary" [outlined]="true" [routerLink]="['/patients', id]" />
 </div>
 <p-card
-  ><form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+  ><form class="form-grid" [formGroup]="form" (ngSubmit)="createIntervention()">
     <div class="form-field full">
       <label>Naziv intervencije</label><input pInputText formControlName="title" />
     </div>

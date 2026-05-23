@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { environment } from '../../../../environments/environment';
-import { Invite, LoginResponse, Resource, User } from '../../../core/models/dentio.models';
-import { unwrap } from '../../../core/utils/http-resource';
+import { environment } from '../../../environments/environment';
+import { Invite, LoginResponse, Resource, User } from '../models/dentio.models';
+import { unwrap } from '../utils/http-resource';
 
 export interface AcceptInviteResponse {
   message: string;

@@ -14,29 +14,29 @@
 
 @if (error()) {
 <p-message severity="error" [text]="error()" />
-} @if (summary()) {
+} @if (summary(); as summary) {
 <section class="grid-4">
   <p-card header="Pacijenti"
-    ><div class="metric">{{ summary()!.patients_total }}</div>
+    ><div class="metric">{{ summary.patients_total }}</div>
     <p class="muted">Ukupno unetih pacijenata</p></p-card
   >
   <p-card header="Aktivne stavke"
-    ><div class="metric">{{ summary()!.patients_with_open_tasks }}</div>
+    ><div class="metric">{{ summary.patients_with_open_tasks }}</div>
     <p class="muted">Pacijenti sa otvorenim zadacima</p></p-card
   >
   <p-card header="Današnji termini"
-    ><div class="metric">{{ summary()!.appointments_today }}</div>
+    ><div class="metric">{{ summary.appointments_today }}</div>
     <p class="muted">Zakazano za danas</p></p-card
   >
   <p-card header="Dugovanja"
-    ><div class="metric">{{ money(summary()!.outstanding_amount) }}</div>
+    ><div class="metric">{{ money(summary.outstanding_amount) }}</div>
     <p class="muted">Ukupna razlika između cene i uplate</p></p-card
   >
 </section>
 
 <p-card class="section" header="Naredni termini">
   <p-table
-    [value]="summary()!.upcoming_appointments || []"
+    [value]="summary.upcoming_appointments || []"
     [loading]="loading()"
     [tableStyle]="{ 'min-width': '52rem' }"
   >

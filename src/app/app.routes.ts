@@ -1,16 +1,21 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
-import { authRoutes } from './features/auth/auth.routes';
-import { dashboardRoutes } from './features/dashboard/dashboard.routes';
-import { inviteRoutes } from './features/invites/invites.routes';
+import { guestGuard } from './core/guards/guest.guard';
 import { notFoundRoutes } from './features/not-found/not-found.routes';
-import { patientRoutes } from './features/patients/patients.routes';
-import { platformAdminRoutes } from './features/platform-admin/platform-admin.routes';
-import { teamRoutes } from './features/team/team.routes';
+import { roleGuard } from './core/guards/role.guard';
+
+const companyRoles = ['company_admin', 'dentist', 'nurse'];
 
 export const routes: Routes = [
-  ...authRoutes,
-  ...inviteRoutes,
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.authRoutes),
+  },
+  {
+    path: 'invites/accept/:token',
+    loadChildren: () => import('./features/invites/invites.routes').then((m) => m.inviteRoutes),
+  },
   {
     path: '',
     canActivate: [authGuard],
@@ -20,10 +25,44 @@ export const routes: Routes = [
       ),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      ...dashboardRoutes,
-      ...patientRoutes,
-      ...teamRoutes,
-      ...platformAdminRoutes,
+      {
+        path: 'dashboard',
+        canActivate: [roleGuard],
+        data: { roles: companyRoles },
+        loadChildren: () =>
+          import('./features/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
+      },
+      {
+        path: 'patient-portal',
+        canActivate: [roleGuard],
+        data: { roles: ['patient'] },
+        loadChildren: () =>
+          import('./features/patient-portal/patient-portal.routes').then(
+            (m) => m.patientPortalRoutes,
+          ),
+      },
+      {
+        path: 'patients',
+        canActivate: [roleGuard],
+        data: { roles: companyRoles },
+        loadChildren: () =>
+          import('./features/patients/patients.routes').then((m) => m.patientRoutes),
+      },
+      {
+        path: 'team',
+        canActivate: [roleGuard],
+        data: { roles: ['company_admin'] },
+        loadChildren: () => import('./features/team/team.routes').then((m) => m.teamRoutes),
+      },
+      {
+        path: 'admin',
+        canActivate: [roleGuard],
+        data: { roles: ['platform_admin'] },
+        loadChildren: () =>
+          import('./features/platform-admin/platform-admin.routes').then(
+            (m) => m.platformAdminRoutes,
+          ),
+      },
     ],
   },
   ...notFoundRoutes,

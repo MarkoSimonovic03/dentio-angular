@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -27,7 +28,7 @@ import { TeamService } from '../services/team.service';
   templateUrl: './team-invites-component.html',
   styleUrl: './team-invites-component.scss',
 })
-export class TeamInvitesComponent {
+export class TeamInvitesComponent implements OnInit {
   private fb = inject(FormBuilder);
   private service = inject(TeamService);
   private messages = inject(MessageService);
@@ -38,36 +39,36 @@ export class TeamInvitesComponent {
     { label: 'Stomatolog', value: 'dentist' },
     { label: 'Medicinska sestra', value: 'nurse' },
   ];
-  form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    role: ['dentist' as 'dentist' | 'nurse', Validators.required],
-  });
-  constructor() {
-    this.load();
+  form = this.buildInviteForm();
+  ngOnInit(): void {
+    this.fetchTeamData();
   }
-  load() {
+
+  fetchTeamData(): void {
     this.service.team().subscribe((v) => this.staff.set(v));
-    this.loadInvites();
+    this.fetchTeamInvites();
   }
-  loadInvites() {
+
+  fetchTeamInvites(): void {
     this.invitesLoading.set(true);
-    this.service.invites().subscribe({
-      next: (v) => {
-        this.invites.set(v);
-        this.invitesLoading.set(false);
-      },
-      error: () => {
-        this.invites.set([]);
-        this.invitesLoading.set(false);
-      },
-    });
+    this.service
+      .invites()
+      .pipe(finalize(() => this.invitesLoading.set(false)))
+      .subscribe({
+        next: (v) => {
+          this.invites.set(v);
+        },
+        error: () => {
+          this.invites.set([]);
+        },
+      });
   }
-  send() {
+  sendTeamInvite(): void {
     if (this.form.invalid) return;
     this.service.invite(this.form.getRawValue()).subscribe(() => {
       this.messages.add({ severity: 'success', summary: 'Pozivnica poslata' });
       this.form.reset({ email: '', role: 'dentist' });
-      this.loadInvites();
+      this.fetchTeamInvites();
     });
   }
   statusLabel(status: InviteStatus | undefined): string {
@@ -80,5 +81,12 @@ export class TeamInvitesComponent {
     if (status === 'accepted') return 'success';
     if (status === 'expired') return 'danger';
     return 'warn';
+  }
+
+  private buildInviteForm() {
+    return this.fb.nonNullable.group({
+      email: ['', [Validators.required, Validators.email]],
+      role: ['dentist' as 'dentist' | 'nurse', Validators.required],
+    });
   }
 }

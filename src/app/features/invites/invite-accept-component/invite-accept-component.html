@@ -4,7 +4,8 @@
     @for (message of errors(); track message) {
     <p-message severity="error" [text]="message" />
     }
-    <form class="section" [formGroup]="form" (ngSubmit)="accept()">
+    <form class="section" [formGroup]="form" (ngSubmit)="acceptInvite()">
+      @if (!isPatientInvite()) {
       <div class="form-field">
         <label>Ime</label><input pInputText formControlName="first_name" />
         @if (showError('first_name')) {
@@ -20,7 +21,7 @@
       <div class="form-field section">
         <label>Telefon</label><input pInputText formControlName="phone" />
       </div>
-      @if (invite()?.requires_company) {
+      } @if (invite()?.requires_company && !isPatientInvite()) {
       <div class="form-field section">
         <label>Naziv ordinacije</label><input pInputText formControlName="company_name" />
         @if (showError('company_name')) {

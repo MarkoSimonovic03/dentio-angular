@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { TableModule } from 'primeng/table';
@@ -15,20 +16,23 @@ import { DashboardService } from '../services/dashboard.service';
   templateUrl: './company-dashboard-component.html',
   styleUrl: './company-dashboard-component.scss',
 })
-export class CompanyDashboardComponent {
+export class CompanyDashboardComponent implements OnInit {
   private service = inject(DashboardService);
   loading = signal(true);
   error = signal('');
   summary = signal<CompanyDashboardSummary | null>(null);
-  constructor() {
-    this.load();
+  ngOnInit(): void {
+    this.fetchCompanyDashboardData();
   }
-  load(): void {
-    this.service.dashboard().subscribe({
-      next: (v) => this.summary.set(v),
-      error: () => this.error.set('Kontrolna tabla nije mogla da se učita.'),
-      complete: () => this.loading.set(false),
-    });
+
+  fetchCompanyDashboardData(): void {
+    this.service
+      .dashboard()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (v) => this.summary.set(v),
+        error: () => this.error.set('Kontrolna tabla nije mogla da se učita.'),
+      });
   }
   money(value: number): string {
     return `${Number(value || 0).toFixed(2)} RSD`;

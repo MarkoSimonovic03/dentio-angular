@@ -2,11 +2,14 @@
   <h1>Promeni status pacijenta</h1>
   <p-button label="Nazad" severity="secondary" [outlined]="true" [routerLink]="['/patients', id]" />
 </div>
-<p-card
-  ><form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+<p-card>
+  @if (loading()) {
+  <p>Učitavanje...</p>
+  } @else {
+  <form class="form-grid" [formGroup]="form" (ngSubmit)="updatePatientStatus()">
     <div class="form-field">
-      <label>Status</label
-      ><p-select
+      <label>Status</label>
+      <p-select
         [options]="statuses"
         optionLabel="label"
         optionValue="value"
@@ -14,10 +17,12 @@
       />
     </div>
     <div class="form-field full">
-      <label>Razlog</label
-      ><textarea pTextarea rows="5" formControlName="manual_status_reason"></textarea>
+      <label>Razlog</label>
+      <textarea pTextarea rows="5" formControlName="manual_status_reason"></textarea>
     </div>
     <div class="form-field full">
       <p-button type="submit" label="Sačuvaj status" icon="pi pi-save" />
-    </div></form
-></p-card>
+    </div>
+  </form>
+  }
+</p-card>

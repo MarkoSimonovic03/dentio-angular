@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -14,7 +14,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
 import { Invite } from '../../../core/models/dentio.models';
-import { AuthService } from '../../auth/services/auth.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-invite-accept-component',
@@ -29,7 +29,7 @@ import { AuthService } from '../../auth/services/auth.service';
   templateUrl: './invite-accept-component.html',
   styleUrl: './invite-accept-component.scss',
 })
-export class InviteAcceptComponent {
+export class InviteAcceptComponent implements OnInit {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -38,38 +38,30 @@ export class InviteAcceptComponent {
   invite = signal<Invite | null>(null);
   errors = signal<string[]>([]);
   accepting = signal(false);
-  form = this.fb.nonNullable.group(
-    {
-      first_name: ['', Validators.required],
-      last_name: ['', Validators.required],
-      phone: [''],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-      password_confirmation: ['', Validators.required],
-      company_name: [''],
-      company_address: [''],
-      company_phone: [''],
-    },
-    { validators: this.passwordsMatchValidator() },
-  );
+  form = this.buildInviteAcceptForm();
 
-  constructor() {
+  ngOnInit(): void {
+    this.fetchInviteDetails();
+  }
+
+  private fetchInviteDetails(): void {
     this.auth.invite(this.token).subscribe({
       next: (invite) => {
         this.invite.set(invite);
-        this.applyCompanyValidators(invite.requires_company === true);
+        this.rebuildInviteAcceptForm(invite);
       },
       error: (error) =>
         this.errors.set([error?.error?.message || 'Pozivnica nije validna ili je istekla.']),
     });
   }
 
-  accept(): void {
+  acceptInvite(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.accepting()) return;
     this.accepting.set(true);
     this.errors.set([]);
-    this.auth.acceptInvite(this.token, this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate(['/login'], { queryParams: { activated: '1' } }),
+    this.auth.acceptInvite(this.token, this.payload()).subscribe({
+      next: () => this.router.navigateByUrl('/login', { state: { accountActivated: true } }),
       error: (error) => {
         this.errors.set(this.responseErrors(error));
         this.accepting.set(false);
@@ -90,16 +82,50 @@ export class InviteAcceptComponent {
     return 'Vrednost nije validna.';
   }
 
-  private applyCompanyValidators(required: boolean): void {
-    const validators = required ? [Validators.required] : [];
-    this.form.controls.company_name.setValidators(validators);
-    this.form.controls.company_address.setValidators(validators);
-    this.form.controls.company_name.updateValueAndValidity();
-    this.form.controls.company_address.updateValueAndValidity();
+  isPatientInvite(): boolean {
+    return this.invite()?.role === 'patient';
   }
 
-  private passwordsMatchValidator(): ValidatorFn {
-    return (control: AbstractControl): ValidationErrors | null => {
+  private payload(): Record<string, unknown> {
+    const raw = this.form.getRawValue();
+    if (this.isPatientInvite()) {
+      return {
+        password: raw.password,
+        password_confirmation: raw.password_confirmation,
+      };
+    }
+
+    return raw;
+  }
+
+  private responseErrors(error: unknown): string[] {
+    const fallback = 'Pozivnica je istekla, već iskorišćena ili nije validna.';
+    const response = error as { error?: { message?: string; errors?: Record<string, string[]> } };
+    const validation = response.error?.errors;
+    if (validation && typeof validation === 'object') {
+      const messages = Object.values(validation)
+        .flat()
+        .filter((message): message is string => typeof message === 'string');
+      if (messages.length) return messages;
+    }
+
+    return [response.error?.message || fallback];
+  }
+
+  private rebuildInviteAcceptForm(invite: Invite): void {
+    const currentValue = this.form.getRawValue();
+    this.form = this.buildInviteAcceptForm(invite);
+    this.form.patchValue(currentValue);
+  }
+
+  private buildInviteAcceptForm(invite?: Invite) {
+    const isPatientInvite = invite?.role === 'patient';
+    const requiresCompany = invite?.requires_company === true && !isPatientInvite;
+    const personValidators = isPatientInvite ? [] : [Validators.required];
+    const companyValidators = requiresCompany ? [Validators.required] : [];
+    const passwordsMatchValidator: ValidatorFn = (
+      control: AbstractControl,
+    ): ValidationErrors | null => {
       const password = control.get('password');
       const confirmation = control.get('password_confirmation');
       if (!password || !confirmation) return null;
@@ -115,19 +141,19 @@ export class InviteAcceptComponent {
 
       return null;
     };
-  }
 
-  private responseErrors(error: unknown): string[] {
-    const fallback = 'Pozivnica je istekla, već iskorišćena ili nije validna.';
-    const response = error as { error?: { message?: string; errors?: Record<string, string[]> } };
-    const validation = response.error?.errors;
-    if (validation && typeof validation === 'object') {
-      const messages = Object.values(validation)
-        .flat()
-        .filter((message): message is string => typeof message === 'string');
-      if (messages.length) return messages;
-    }
-
-    return [response.error?.message || fallback];
+    return this.fb.nonNullable.group(
+      {
+        first_name: ['', personValidators],
+        last_name: ['', personValidators],
+        phone: [''],
+        password: ['', [Validators.required, Validators.minLength(8)]],
+        password_confirmation: ['', Validators.required],
+        company_name: ['', companyValidators],
+        company_address: ['', companyValidators],
+        company_phone: [''],
+      },
+      { validators: passwordsMatchValidator },
+    );
   }
 }
